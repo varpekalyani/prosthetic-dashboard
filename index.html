@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prosthetic Performance Analysis</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="badge">📊 DS/ML Internship · Task 1</div>
+      <h1>Prosthetic <span>Performance</span><br>Analysis Dashboard</h1>
+      <p class="subtitle">Simulated EMG / Usage Dataset · Accuracy vs User Comfort</p>
+    </div>
+    <div class="status-pill">
+      <div class="status-dot"></div>
+      Live Simulation · n=120 samples
+    </div>
+  </header>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter by type:</span>
+    <button class="filter-btn active" onclick="filterData('all', this)">All Devices</button>
+    <button class="filter-btn" onclick="filterData('myoelectric', this)">Myoelectric</button>
+    <button class="filter-btn" onclick="filterData('body-powered', this)">Body-Powered</button>
+    <button class="filter-btn" onclick="filterData('hybrid', this)">Hybrid</button>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Avg. Accuracy</div>
+      <div class="kpi-value" id="kpi-acc">87.4%</div>
+      <div class="kpi-sub">EMG signal classification</div>
+      <div class="kpi-trend up">↑ 3.2% vs baseline</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Avg. Comfort Score</div>
+      <div class="kpi-value" id="kpi-comfort">7.2<span style="font-size:16px">/10</span></div>
+      <div class="kpi-sub">User-reported (VAS scale)</div>
+      <div class="kpi-trend up">↑ 0.8 pts improvement</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Correlation (r)</div>
+      <div class="kpi-value" id="kpi-corr">0.61</div>
+      <div class="kpi-sub">Accuracy ↔ Comfort</div>
+      <div class="kpi-trend up">Moderate positive</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Conflict Zone</div>
+      <div class="kpi-value" id="kpi-conflict">18%</div>
+      <div class="kpi-sub">High acc. / low comfort</div>
+      <div class="kpi-trend down">↓ needs redesign</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Accuracy vs Comfort — Scatter Plot</span>
+        <span class="card-tag tag-green">Core Analysis</span>
+      </div>
+      <canvas id="scatterChart" height="220"></canvas>
+      <div class="scatter-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#00e5c0"></div>Myoelectric</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4d6bfe"></div>Body-Powered</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffc94d"></div>Hybrid</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Device Type Distribution</span>
+        <span class="card-tag tag-blue">n=120</span>
+      </div>
+      <canvas id="donutChart" height="210"></canvas>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div class="chart-grid-2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Accuracy Over Sessions (Trend)</span>
+        <span class="card-tag tag-green">Longitudinal</span>
+      </div>
+      <canvas id="lineChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Comfort Distribution (Histogram)</span>
+        <span class="card-tag tag-yellow">VAS 0–10</span>
+      </div>
+      <canvas id="histChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 3 -->
+  <div class="chart-grid-3">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Accuracy by Device</span>
+        <span class="card-tag tag-blue">Boxplot Approx.</span>
+      </div>
+      <canvas id="barChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">EMG Signal Quality</span>
+        <span class="card-tag tag-red">Avg SNR (dB)</span>
+      </div>
+      <canvas id="radarChart" height="180"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Daily Usage Hours</span>
+        <span class="card-tag tag-yellow">Wear Compliance</span>
+      </div>
+      <canvas id="usageChart" height="180"></canvas>
+    </div>
+  </div>
+
+  <!-- TABLE + INSIGHTS -->
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Sample Patient Records</span>
+        <span class="card-tag tag-blue">120 patients · Top 8</span>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Device</th>
+            <th>Accuracy</th>
+            <th>Comfort</th>
+            <th>Usage (h/d)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Key Insights</span>
+        <span class="card-tag tag-green">Auto-generated</span>
+      </div>
+      <div class="insights-grid">
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(0,229,192,0.1)">🎯</div>
+          <div>
+            <div class="insight-title">Strong accuracy–comfort correlation</div>
+            <div class="insight-desc">Pearson r = 0.61 indicates that higher-performing devices tend to score better on comfort — likely due to reduced compensatory movements.</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(77,107,254,0.1)">⚡</div>
+          <div>
+            <div class="insight-title">Myoelectric devices lead accuracy</div>
+            <div class="insight-desc">Avg. 91.2% classification accuracy vs 79.4% for body-powered, benefiting from EMG signal diversity and adaptive algorithms.</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(255,201,77,0.1)">⚠️</div>
+          <div>
+            <div class="insight-title">18% conflict zone detected</div>
+            <div class="insight-desc">Patients with high accuracy but low comfort (&lt;5) may be experiencing socket fit issues — recommend ergonomic review for this cohort.</div>
+          </div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-icon" style="background:rgba(255,107,107,0.1)">📈</div>
+          <div>
+            <div class="insight-title">Session-based accuracy improvement</div>
+            <div class="insight-desc">Accuracy improves +12% between session 1 and session 8 on average, suggesting adaptive learning / user habituation plays a key role.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Prosthetic Performance Analysis Dashboard · Simulated EMG/Usage Dataset · Data Science / ML Internship Task 1
+  </footer>
+
+</div>
+<script src="data.js"></script>
+<script src="charts.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
